@@ -363,6 +363,8 @@ export default function DriverDetail() {
                     w-[92vw] max-w-[680px]
                     max-h-[85vh] max-h-[85dvh]
                     overflow-y-auto overscroll-contain
+                    [scrollbar-width:none]
+                    [&::-webkit-scrollbar]:hidden
                     rounded-2xl sm:rounded-3xl
                     border-0 bg-white p-0
                     text-[#121212]
