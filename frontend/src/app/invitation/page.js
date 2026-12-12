@@ -6,7 +6,7 @@ const ASSETS = '/Invitation'
 // 26 Azar 1405, 14:00 Tehran time (reception time in the reference design).
 const EVENT_DATE = new Date('2026-12-17T14:00:00+03:30').getTime()
 const ADDRESS = 'تهران، بزرگراه شهید همت، مرکز همایش‌های بین‌المللی TMCO'
-const PHONE = '02188775500'
+const PHONE = '02191095436'
 const numberFormat = new Intl.NumberFormat('fa-IR', {
     minimumIntegerDigits: 2,
     useGrouping: false,
@@ -168,7 +168,7 @@ function DetailCard({ icon, title, children, href, external = false }) {
     const content = (
         <>
             <Icon name={icon} className="invite-detail-icon shrink-0 text-cyan-300" />
-            <div className="min-w-0 flex-1 text-center">
+            <div className="min-w-0 flex-1 text-right">
                 <h3 className="invite-card-title font-bold text-white">{title}</h3>
                 <div className="invite-card-value text-slate-100">{children}</div>
             </div>
@@ -204,7 +204,7 @@ function EventDetails() {
 
 export default function Page() {
     return (
-        <main dir="rtl" className="w-full overflow-x-hidden bg-[#061a38] text-white">
+        <main dir="rtl" className="w-full overflow-x-hidden bg-[#001030] text-white">
             <div className="tmco-invitation mx-auto w-full max-w-[1080px]">
                 <Hero />
                 <Countdown />
@@ -212,10 +212,22 @@ export default function Page() {
             </div>
             <style jsx global>{`
                 .tmco-invitation { container-type: inline-size; }
-                .tmco-invitation .invite-hero { aspect-ratio: 16 / 9; background: #05172f; }
-                .tmco-invitation .invite-logo { left: 1.7%; top: 2%; width: 7%; }
+                /* Keep the video at its original 16:9 size; add space above it. */
+                .tmco-invitation .invite-hero {
+                    padding-top: 10cqw;
+                    background: linear-gradient(90deg, #001033, #001940 24%, #001030 53%, #00102f);
+                }
+                .tmco-invitation .invite-hero video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+                .tmco-invitation .invite-logo { left: 1.7%; top: 1cqw; width: 7%; }
+                .tmco-invitation .invite-hero::after {
+                    content: ''; position: absolute; z-index: 1; pointer-events: none;
+                    top: 10cqw; left: 0; right: 0; height: 1.1cqw;
+                    background: linear-gradient(to bottom, #001335b0, transparent);
+                }
                 .tmco-invitation .invite-sound { right: 2%; bottom: 3%; font-size: clamp(11px, 1.45cqw, 15px); }
-                .tmco-invitation .invite-countdown { aspect-ratio: 1080 / 615; background-size: 100% 100%; padding-top: 12.6%; }
+                .tmco-invitation .invite-countdown { aspect-ratio: 1080 / 615; background-size: 100% 100%; }
+                /* Bottom edge of timer follows the luminous line at y=470/615. */
+                .tmco-invitation .invite-countdown-content { position: absolute; inset-inline: 0; bottom: 23.6%; }
                 .tmco-invitation .invite-intro { font-size: 2.55cqw; line-height: 1.8; margin-bottom: 3.25cqw; }
                 .tmco-invitation .invite-heading { gap: 2.5cqw; font-size: 3.05cqw; line-height: 1.55; }
                 .tmco-invitation .invite-heading-line { display: block; flex-shrink: 0; width: 7cqw; height: 2px; background: linear-gradient(90deg, transparent, #7beaff, transparent); box-shadow: 0 0 9px #35d4ff70; }
@@ -224,18 +236,49 @@ export default function Page() {
                 .tmco-invitation .invite-number { font-size: 4.55cqw; line-height: 1.3; }
                 .tmco-invitation .invite-unit-label { font-size: 1.95cqw; margin-top: .5cqw; }
                 .tmco-invitation .invite-colon { font-size: 4cqw; line-height: 1; }
-                .tmco-invitation .invite-details { aspect-ratio: 1080 / 616; background-size: 100% 100%; padding-top: 5.2%; }
-                .tmco-invitation .invite-details .invite-heading { font-size: 3.8cqw; }
+                .tmco-invitation .invite-details { aspect-ratio: 1080 / 616; background-size: 100% 100%; padding-top: 4%; }
+                .tmco-invitation .invite-details .invite-heading { font-size: 3.8cqw; justify-content: flex-start; margin-inline: 3.5%; text-align: right; }
+                .tmco-invitation .invite-details .invite-heading > .invite-heading-line:first-child { display: none; }
                 .tmco-invitation .invite-details .invite-heading-line { width: 11cqw; }
-                .tmco-invitation .invite-detail-grid { width: 70%; margin-right: 3.5%; margin-left: auto; margin-top: 3cqw; gap: 1.7cqw; grid-template-columns: 1.2fr 1fr; }
+                .tmco-invitation .invite-detail-grid { width: 70%; margin-right: 3.5%; margin-left: auto; margin-top: 2.5cqw; gap: 1.7cqw; grid-template-columns: 1.2fr 1fr; }
                 .tmco-invitation .invite-detail-card { min-height: 11.1cqw; padding: 1.45cqw 1.65cqw; gap: 1.2cqw; border: 1px solid #73b8e566; border-radius: 1.8cqw; background: linear-gradient(145deg, #15487470, #081f40c4 65%, #103b6370); box-shadow: inset 0 0 12px #399edc26, 0 2px 8px #0002; }
                 .tmco-invitation .invite-detail-icon { width: 3.6cqw; height: 3.6cqw; filter: drop-shadow(0 0 4px #31d9ff90); }
                 .tmco-invitation .invite-card-title { font-size: 2.05cqw; line-height: 1.4; }
                 .tmco-invitation .invite-card-value { font-size: 1.65cqw; line-height: 1.55; margin-top: .85cqw; overflow-wrap: anywhere; }
-                .tmco-invitation .invite-footer { margin-top: 4.7cqw; gap: 1.55cqw; font-size: 2cqw; line-height: 1.7; white-space: nowrap; }
+                .tmco-invitation .invite-footer { margin-top: 3.8cqw; gap: 1.55cqw; font-size: 2cqw; line-height: 1.7; white-space: nowrap; }
                 .tmco-invitation .invite-footer .invite-heading-line { width: 12cqw; }
+                /* Restrained breathing glow, without changing box dimensions. */
+                .tmco-invitation .invite-timer {
+                    --glow-rest: inset 0 0 20px #33b8ff29, 0 0 11px #16b9ff40, 0 3px 18px #00d9ff55;
+                    --glow-peak: inset 0 0 23px #33b8ff44, 0 0 18px #16b9ff65, 0 4px 26px #00d9ff80;
+                    border-color: #69d6f5a0;
+                }
+                .tmco-invitation .invite-unit {
+                    --glow-rest: inset 0 0 11px #1bb8ff32, 0 0 7px #3bcaff40;
+                    --glow-peak: inset 0 0 14px #1bb8ff55, 0 0 12px #3bcaff68;
+                    border-color: #6bcdf490;
+                }
+                .tmco-invitation .invite-detail-card {
+                    --glow-rest: inset 0 0 10px #399edc30, 0 0 7px #28bfff35;
+                    --glow-peak: inset 0 0 14px #399edc50, 0 0 12px #28bfff60;
+                    border-color: #73c9ef85;
+                }
+                .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card) {
+                    box-shadow: var(--glow-rest);
+                    animation: tmcoInviteGlow 4.8s ease-in-out infinite;
+                }
+                .tmco-invitation .invite-unit:nth-child(even),
+                .tmco-invitation .invite-detail-card:nth-child(even) { animation-delay: -1.3s; }
+                @keyframes tmcoInviteGlow {
+                    0%, 100% { box-shadow: var(--glow-rest); }
+                    50% { box-shadow: var(--glow-peak); }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card) { animation: none; }
+                }
                 @container (max-width: 560px) {
-                    .tmco-invitation .invite-countdown { aspect-ratio: auto; min-height: 285px; padding: 45px 0 48px; }
+                    .tmco-invitation .invite-countdown { aspect-ratio: auto; min-height: max(285px, 60cqw); }
+                    .tmco-invitation .invite-countdown-content { bottom: 25%; }
                     .tmco-invitation .invite-intro { font-size: clamp(14px, 3.6cqw, 20px); margin-bottom: 18px; }
                     .tmco-invitation .invite-heading { font-size: clamp(17px, 4.4cqw, 24px); }
                     .tmco-invitation .invite-timer { width: 90%; margin-top: 12px; padding: 18px 12px; border-radius: 22px; }
@@ -243,19 +286,21 @@ export default function Page() {
                     .tmco-invitation .invite-number { font-size: clamp(23px, 6cqw, 34px); }
                     .tmco-invitation .invite-unit-label { font-size: clamp(11px, 2.8cqw, 15px); }
                     .tmco-invitation .invite-colon { font-size: 23px; }
-                    .tmco-invitation .invite-details { aspect-ratio: auto; min-height: 350px; padding: 24px 0 42px; }
-                    .tmco-invitation .invite-details .invite-heading { font-size: clamp(21px, 5cqw, 28px); }
-                    .tmco-invitation .invite-detail-grid { width: 84%; margin-right: 3%; margin-top: 18px; gap: 8px; grid-template-columns: 1.2fr 1fr; }
-                    .tmco-invitation .invite-detail-card { min-height: 86px; padding: 8px 6px; gap: 5px; border-radius: 11px; }
-                    .tmco-invitation .invite-detail-icon { width: 19px; height: 19px; }
-                    .tmco-invitation .invite-card-title { font-size: clamp(11px, 2.9cqw, 16px); }
-                    .tmco-invitation .invite-card-value { font-size: clamp(10px, 2.65cqw, 15px); margin-top: 5px; }
-                    .tmco-invitation .invite-footer { margin-top: 22px; font-size: clamp(11px, 3cqw, 16px); gap: 7px; }
+                    .tmco-invitation .invite-details { aspect-ratio: auto; min-height: 350px; padding: 16px 0 42px; }
+                    .tmco-invitation .invite-details .invite-heading { font-size: clamp(19px, 4.7cqw, 26px); margin-inline: 3%; }
+                    .tmco-invitation .invite-detail-grid { width: 69%; margin-right: 3%; margin-left: auto; margin-top: 12px; gap: 7px; grid-template-columns: 1.2fr 1fr; }
+                    .tmco-invitation .invite-detail-card { min-height: 74px; padding: 7px 5px; gap: 4px; border-radius: 10px; }
+                    .tmco-invitation .invite-detail-icon { width: clamp(14px, 4cqw, 19px); height: clamp(14px, 4cqw, 19px); }
+                    .tmco-invitation .invite-card-title { font-size: clamp(10px, 2.65cqw, 14px); }
+                    .tmco-invitation .invite-card-value { font-size: clamp(10px, 2.4cqw, 13px); margin-top: 4px; }
+                    .tmco-invitation .invite-footer { margin-top: 15px; font-size: clamp(11px, 3cqw, 16px); gap: 7px; }
                     .tmco-invitation .invite-footer .invite-heading-line { width: 8cqw; }
                 }
                 @container (max-width: 350px) {
-                    .tmco-invitation .invite-detail-grid { width: 94%; margin-inline: auto; }
-                    .tmco-invitation .invite-detail-icon { width: 15px; height: 15px; }
+                    .tmco-invitation .invite-detail-grid { width: 69%; margin-right: 3%; margin-left: auto; gap: 5px; }
+                    .tmco-invitation .invite-detail-icon { width: 13px; height: 13px; }
+                    .tmco-invitation .invite-detail-card { padding: 6px 4px; gap: 3px; }
+                    .tmco-invitation .invite-card-value { font-size: 10px; }
                 }
             `}</style>
         </main>
