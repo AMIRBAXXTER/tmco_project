@@ -6,7 +6,7 @@ const ASSETS = '/Invitation'
 // 26 Azar 1405, 14:00 Tehran time (reception time in the reference design).
 const EVENT_DATE = new Date('2026-12-17T14:00:00+03:30').getTime()
 const ADDRESS = 'تهران، بزرگراه شهید همت، مرکز همایش‌های بین‌المللی TMCO'
-const PHONE = '02191095436'
+const PHONE = '02188775500'
 const numberFormat = new Intl.NumberFormat('fa-IR', {
     minimumIntegerDigits: 2,
     useGrouping: false,
