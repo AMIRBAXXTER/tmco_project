@@ -47,56 +47,93 @@ function SectionTitle({ children, id }) {
     )
 }
 
-function Hero() {
+function Hero({ loading }) {
     const videoRef = useRef(null)
-    const [needsSound, setNeedsSound] = useState(false)
-    const [needsPlay, setNeedsPlay] = useState(false)
+    const soundRequested = useRef(false)
+    const [needsSound, setNeedsSound] = useState(true)
 
     useEffect(() => {
         const video = videoRef.current
         if (!video) return
+
+        // Safari requires muted inline playback from the very beginning.
+        video.defaultMuted = true
+        video.muted = true
+        video.playsInline = true
+        video.setAttribute('muted', '')
+        video.setAttribute('playsinline', '')
+        video.setAttribute('webkit-playsinline', '')
+    }, [])
+
+    useEffect(() => {
+        const video = videoRef.current
+        if (!video || loading) return
         let disposed = false
+        let pending = false
+        let checkedSoundPolicy = false
 
         async function start() {
-            // Try autoplay WITH sound first. Browser policy may reject it.
-            video.muted = false
-            video.volume = 1
+            if (disposed || pending || soundRequested.current || document.visibilityState === 'hidden') return
+            pending = true
             try {
-                await video.play()
-            } catch {
-                if (disposed) return
+                // Retry after the loading overlay has been removed. Keep Safari muted.
                 video.muted = true
-                setNeedsSound(true)
-                try {
-                    await video.play()
-                } catch {
-                    if (!disposed) setNeedsPlay(true)
+                if (video.paused) await video.play()
+
+                // Enable sound automatically only if the browser explicitly permits it.
+                if (!checkedSoundPolicy && !disposed && !soundRequested.current) {
+                    checkedSoundPolicy = true
+                    if (typeof navigator.getAutoplayPolicy === 'function' && navigator.getAutoplayPolicy(video) === 'allowed') {
+                        video.muted = false
+                        try {
+                            await video.play()
+                            if (!disposed && !soundRequested.current) {
+                                soundRequested.current = true
+                                setNeedsSound(false)
+                            }
+                        } catch {
+                            if (!disposed && !soundRequested.current) {
+                                video.muted = true
+                                await video.play().catch(() => {})
+                            }
+                        }
+                    }
                 }
+            } catch {
+                // Autoplay may also be blocked in Low Power Mode or by site settings.
+                // The same sound button remains available to start the video manually.
+            } finally {
+                pending = false
             }
         }
-        start()
-        return () => { disposed = true }
-    }, [])
+
+        const frame = window.requestAnimationFrame(start)
+        video.addEventListener('canplay', start)
+        document.addEventListener('visibilitychange', start)
+        window.addEventListener('pageshow', start)
+        return () => {
+            disposed = true
+            window.cancelAnimationFrame(frame)
+            video.removeEventListener('canplay', start)
+            document.removeEventListener('visibilitychange', start)
+            window.removeEventListener('pageshow', start)
+        }
+    }, [loading])
 
     async function enableSound() {
         const video = videoRef.current
         if (!video) return
-        // Invoked directly by a real click, so autoplay restrictions can be lifted.
+        soundRequested.current = true
+        // Unmute and play synchronously in the actual user gesture (important on iOS).
         video.muted = false
-        video.volume = 1
         try {
             await video.play()
             setNeedsSound(false)
-            setNeedsPlay(false)
         } catch {
             video.muted = true
+            soundRequested.current = false
             setNeedsSound(true)
-            try {
-                await video.play()
-                setNeedsPlay(false)
-            } catch {
-                setNeedsPlay(true)
-            }
+            try { await video.play() } catch { /* Leave the button visible for retry. */ }
         }
     }
 
@@ -108,15 +145,16 @@ function Hero() {
                 src={`${ASSETS}/first.mp4`}
                 className="block h-full w-full object-contain"
                 autoPlay
+                muted
                 loop
                 playsInline
                 preload="auto"
             />
             <img src={`${ASSETS}/logo.svg`} alt="TMCO" className="invite-logo pointer-events-none absolute z-10 h-auto" />
-            {(needsSound || needsPlay) && (
+            {needsSound && (
                 <button type="button" onClick={enableSound} className="invite-sound absolute z-20 flex items-center gap-2 rounded-full border border-cyan-300/50 bg-[#061a36]/85 px-3 py-2 text-white shadow-lg transition hover:bg-[#103b61] focus-visible:outline focus-visible:outline-cyan-300">
                     <Icon name="volume" className="h-4 w-4 shrink-0" />
-                    {needsPlay ? 'پخش ویدیو با صدا' : 'فعال‌سازی صدا'}
+                    فعال‌سازی صدا
                 </button>
             )}
         </section>
@@ -321,7 +359,7 @@ export default function Page() {
                 </div>
             )}
             <div className="tmco-invitation mx-auto w-full max-w-none" aria-busy={loading}>
-                <Hero />
+                <Hero loading={loading} />
                 <Countdown />
                 <EventDetails />
             </div>
