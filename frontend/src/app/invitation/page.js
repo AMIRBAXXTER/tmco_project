@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 const ASSETS = '/Invitation'
-// 26 Azar 1405, 14:00 Tehran time (event start time).
-const EVENT_DATE = new Date('2026-12-17T14:00:00+03:30').getTime()
+// 28 Azar 1405, 14:00 Tehran time (event start time).
+const EVENT_DATE = new Date('2026-12-19T14:00:00+03:30').getTime()
 const ADDRESS = 'هلدینگ فاخر – طبقه سوم – سالن اجتماعات'
 const PHONE = '02191095436'
 const numberFormat = new Intl.NumberFormat('fa-IR', {
@@ -189,7 +189,12 @@ function EventDetails() {
                 <DetailCard icon="pin" title="آدرس محل برگزاری" href={mapUrl} external>
                     {ADDRESS}
                 </DetailCard>
-                <DetailCard icon="clock" title="ساعت برگزاری"><time dateTime="14:00" dir="ltr">۱۴:۰۰</time></DetailCard>
+                <DetailCard icon="clock" title="تاریخ برگزاری">
+                    <div className="invite-event-schedule">
+                        <time className="block" dateTime="2026-12-19">۲۸ آذر ۱۴۰۵</time>
+                        <span className="block invite-event-hours"><time dateTime="14:00" dir="ltr">۱۴:۰۰</time> تا <time dateTime="16:00" dir="ltr">۱۶:۰۰</time></span>
+                    </div>
+                </DetailCard>
                 <DetailCard icon="phone" title="شماره تماس" href={`tel:+98${PHONE.slice(1)}`}><bdi dir="ltr">{PHONE.replace(/^(\d{3})(\d+)$/, '$1-$2').replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])}</bdi></DetailCard>
                 <DetailCard icon="globe" title="وب‌سایت" href="https://www.tmcopars.ir" external><bdi dir="ltr">www.tmcopars.ir</bdi></DetailCard>
             </div>
@@ -244,6 +249,8 @@ export default function Page() {
                 .tmco-invitation .invite-detail-icon { width: 3.6cqw; height: 3.6cqw; filter: drop-shadow(0 0 4px #31d9ff90); }
                 .tmco-invitation .invite-card-title { font-size: 2.05cqw; line-height: 1.4; }
                 .tmco-invitation .invite-card-value { font-size: 1.65cqw; line-height: 1.55; margin-top: .85cqw; overflow-wrap: anywhere; }
+                .tmco-invitation .invite-event-schedule { min-width: 0; line-height: 1.65; }
+                .tmco-invitation .invite-event-hours time { display: inline-block; white-space: nowrap; }
                 .tmco-invitation .invite-footer { margin-top: 3.8cqw; gap: 1.55cqw; font-size: 2cqw; line-height: 1.7; white-space: nowrap; }
                 .tmco-invitation .invite-footer .invite-heading-line { width: 12cqw; }
                 /* Visible, smooth neon breathing: animate only light, never the text or box size. */
@@ -314,6 +321,8 @@ export default function Page() {
                     .tmco-invitation .invite-detail-icon { width: clamp(14px, 4cqw, 19px); height: clamp(14px, 4cqw, 19px); }
                     .tmco-invitation .invite-card-title { font-size: clamp(10px, 2.65cqw, 14px); }
                     .tmco-invitation .invite-card-value { font-size: clamp(10px, 2.4cqw, 13px); margin-top: 4px; }
+                    .tmco-invitation .invite-event-schedule { font-size: clamp(9px, 2.4cqw, 13px); line-height: 1.55; }
+                    .tmco-invitation .invite-event-hours { margin-top: 2px; }
                     .tmco-invitation .invite-footer { margin-top: 15px; font-size: clamp(11px, 3cqw, 16px); gap: 7px; }
                     .tmco-invitation .invite-footer .invite-heading-line { width: 8cqw; }
                 }
