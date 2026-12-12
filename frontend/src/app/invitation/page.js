@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 const ASSETS = '/Invitation'
-// 26 Azar 1405, 14:00 Tehran time (reception time in the reference design).
+// 26 Azar 1405, 14:00 Tehran time (event start time).
 const EVENT_DATE = new Date('2026-12-17T14:00:00+03:30').getTime()
-const ADDRESS = 'تهران، بزرگراه شهید همت، مرکز همایش‌های بین‌المللی TMCO'
-const PHONE = '02188775500'
+const ADDRESS = 'هلدینگ فاخر – طبقه سوم – سالن اجتماعات'
+const PHONE = '02191095436'
 const numberFormat = new Intl.NumberFormat('fa-IR', {
     minimumIntegerDigits: 2,
     useGrouping: false,
@@ -187,10 +187,10 @@ function EventDetails() {
             <SectionTitle id="details-title">اطلاعات رویداد</SectionTitle>
             <div className="invite-detail-grid grid grid-cols-2">
                 <DetailCard icon="pin" title="آدرس محل برگزاری" href={mapUrl} external>
-                    تهران، بزرگراه شهید همت،<br />مرکز همایش‌های بین‌المللی <bdi>TMCO</bdi>
+                    {ADDRESS}
                 </DetailCard>
-                <DetailCard icon="clock" title="ساعت پذیرش"><time dateTime="14:00" dir="ltr">۱۴:۰۰</time></DetailCard>
-                <DetailCard icon="phone" title="شماره تماس" href={`tel:+98${PHONE.slice(1)}`}><bdi dir="ltr">۰۲۱-۸۸۷۷۵۵۰۰</bdi></DetailCard>
+                <DetailCard icon="clock" title="ساعت برگزاری"><time dateTime="14:00" dir="ltr">۱۴:۰۰</time></DetailCard>
+                <DetailCard icon="phone" title="شماره تماس" href={`tel:+98${PHONE.slice(1)}`}><bdi dir="ltr">{PHONE.replace(/^(\d{3})(\d+)$/, '$1-$2').replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])}</bdi></DetailCard>
                 <DetailCard icon="globe" title="وب‌سایت" href="https://www.tmcopars.ir" external><bdi dir="ltr">www.tmcopars.ir</bdi></DetailCard>
             </div>
             <footer className="invite-footer flex items-center justify-center text-slate-100">
@@ -237,8 +237,7 @@ export default function Page() {
                 .tmco-invitation .invite-unit-label { font-size: 1.95cqw; margin-top: .5cqw; }
                 .tmco-invitation .invite-colon { font-size: 4cqw; line-height: 1; }
                 .tmco-invitation .invite-details { aspect-ratio: 1080 / 616; background-size: 100% 100%; padding-top: 4%; }
-                .tmco-invitation .invite-details .invite-heading { font-size: 3.8cqw; justify-content: flex-start; margin-inline: 3.5%; text-align: right; }
-                .tmco-invitation .invite-details .invite-heading > .invite-heading-line:first-child { display: none; }
+                .tmco-invitation .invite-details .invite-heading { font-size: 3.8cqw; justify-content: center; margin-inline: 0; text-align: center; }
                 .tmco-invitation .invite-details .invite-heading-line { width: 11cqw; }
                 .tmco-invitation .invite-detail-grid { width: 70%; margin-right: 3.5%; margin-left: auto; margin-top: 2.5cqw; gap: 1.7cqw; grid-template-columns: 1.2fr 1fr; }
                 .tmco-invitation .invite-detail-card { min-height: 11.1cqw; padding: 1.45cqw 1.65cqw; gap: 1.2cqw; border: 1px solid #73b8e566; border-radius: 1.8cqw; background: linear-gradient(145deg, #15487470, #081f40c4 65%, #103b6370); box-shadow: inset 0 0 12px #399edc26, 0 2px 8px #0002; }
@@ -247,34 +246,56 @@ export default function Page() {
                 .tmco-invitation .invite-card-value { font-size: 1.65cqw; line-height: 1.55; margin-top: .85cqw; overflow-wrap: anywhere; }
                 .tmco-invitation .invite-footer { margin-top: 3.8cqw; gap: 1.55cqw; font-size: 2cqw; line-height: 1.7; white-space: nowrap; }
                 .tmco-invitation .invite-footer .invite-heading-line { width: 12cqw; }
-                /* Restrained breathing glow, without changing box dimensions. */
+                /* Visible, smooth neon breathing: animate only light, never the text or box size. */
                 .tmco-invitation .invite-timer {
-                    --glow-rest: inset 0 0 20px #33b8ff29, 0 0 11px #16b9ff40, 0 3px 18px #00d9ff55;
-                    --glow-peak: inset 0 0 23px #33b8ff44, 0 0 18px #16b9ff65, 0 4px 26px #00d9ff80;
-                    border-color: #69d6f5a0;
+                    --glow-rest: inset 0 0 12px #33b8ff20, 0 0 6px #16b9ff24, 0 2px 10px #00d9ff30;
+                    --glow-peak: inset 0 0 26px #33b8ff65, 0 0 22px #16b9ff99, 0 4px 30px #00d9ffb0;
+                    --border-rest: #65c9f266;
+                    --border-peak: #8aeaffee;
+                    --glow-duration: 3.8s;
                 }
                 .tmco-invitation .invite-unit {
-                    --glow-rest: inset 0 0 11px #1bb8ff32, 0 0 7px #3bcaff40;
-                    --glow-peak: inset 0 0 14px #1bb8ff55, 0 0 12px #3bcaff68;
-                    border-color: #6bcdf490;
+                    --glow-rest: inset 0 0 6px #1bb8ff20, 0 0 3px #3bcaff25;
+                    --glow-peak: inset 0 0 18px #1bb8ff70, 0 0 15px #3bcaff99;
+                    --border-rest: #6bcdf455;
+                    --border-peak: #8aeaffee;
+                    --glow-duration: 3.8s;
                 }
                 .tmco-invitation .invite-detail-card {
-                    --glow-rest: inset 0 0 10px #399edc30, 0 0 7px #28bfff35;
-                    --glow-peak: inset 0 0 14px #399edc50, 0 0 12px #28bfff60;
-                    border-color: #73c9ef85;
+                    --glow-rest: inset 0 0 7px #399edc20, 0 0 3px #28bfff22;
+                    --glow-peak: inset 0 0 19px #399edc75, 0 0 17px #28bfff90;
+                    --border-rest: #73c9ef55;
+                    --border-peak: #89e8ffdd;
+                    --glow-duration: 4.2s;
                 }
                 .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card) {
                     box-shadow: var(--glow-rest);
-                    animation: tmcoInviteGlow 4.8s ease-in-out infinite;
+                    border-color: var(--border-rest);
+                    animation: tmcoInviteGlow var(--glow-duration) ease-in-out infinite;
                 }
-                .tmco-invitation .invite-unit:nth-child(even),
-                .tmco-invitation .invite-detail-card:nth-child(even) { animation-delay: -1.3s; }
+                .tmco-invitation .invite-timer-item:nth-child(2) .invite-unit,
+                .tmco-invitation .invite-detail-card:nth-child(2) { animation-delay: -.55s; }
+                .tmco-invitation .invite-timer-item:nth-child(3) .invite-unit,
+                .tmco-invitation .invite-detail-card:nth-child(3) { animation-delay: -1.1s; }
+                .tmco-invitation .invite-timer-item:nth-child(4) .invite-unit,
+                .tmco-invitation .invite-detail-card:nth-child(4) { animation-delay: -1.65s; }
                 @keyframes tmcoInviteGlow {
-                    0%, 100% { box-shadow: var(--glow-rest); }
-                    50% { box-shadow: var(--glow-peak); }
+                    0%, 100% { box-shadow: var(--glow-rest); border-color: var(--border-rest); }
+                    50% { box-shadow: var(--glow-peak); border-color: var(--border-peak); }
+                }
+                .tmco-invitation .invite-heading-line {
+                    animation: tmcoInviteLineGlow 4.2s ease-in-out infinite;
+                }
+                @keyframes tmcoInviteLineGlow {
+                    0%, 100% { opacity: .6; box-shadow: 0 0 5px #35d4ff45; }
+                    50% { opacity: 1; box-shadow: 0 0 13px #35d4ffb0; }
                 }
                 @media (prefers-reduced-motion: reduce) {
-                    .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card) { animation: none; }
+                    .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card, .invite-heading-line) { animation: none; }
+                    .tmco-invitation :is(.invite-timer, .invite-unit, .invite-detail-card) {
+                        box-shadow: var(--glow-peak);
+                        border-color: var(--border-peak);
+                    }
                 }
                 @container (max-width: 560px) {
                     .tmco-invitation .invite-countdown { aspect-ratio: auto; min-height: max(285px, 60cqw); }
