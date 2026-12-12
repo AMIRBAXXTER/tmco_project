@@ -24,6 +24,7 @@ function getTimeLeft() {
 
 function Icon({ name, className = '' }) {
     const paths = {
+        volume: <><path d="M3 9v6h4l5 4V5L7 9H3Z" /><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /></>,
         pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
         clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
         phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 1.7 2Z" />,
@@ -48,67 +49,56 @@ function SectionTitle({ children, id }) {
 
 function Hero() {
     const videoRef = useRef(null)
+    const [needsSound, setNeedsSound] = useState(false)
+    const [needsPlay, setNeedsPlay] = useState(false)
 
     useEffect(() => {
         const video = videoRef.current
         if (!video) return
         let disposed = false
-        let unlocked = false
-        let interactionVersion = 0
-
-        function removeUnlockListeners() {
-            window.removeEventListener('pointerup', unlockSound, true)
-            window.removeEventListener('touchend', unlockSound, true)
-            window.removeEventListener('click', unlockSound, true)
-            window.removeEventListener('keydown', unlockSound, true)
-        }
-
-        async function unlockSound(event) {
-            if (disposed || unlocked || !event.isTrusted) return
-            interactionVersion += 1
-            video.muted = false
-            video.volume = 1
-            try {
-                await video.play()
-                if (disposed) return
-                unlocked = true
-                removeUnlockListeners()
-            } catch {
-                // Keep listeners for the next browser-approved interaction.
-                if (disposed || unlocked) return
-                video.muted = true
-                try { await video.play() } catch { /* Retry on next interaction. */ }
-            }
-        }
 
         async function start() {
-            const version = interactionVersion
+            // Try autoplay WITH sound first. Browser policy may reject it.
             video.muted = false
             video.volume = 1
             try {
                 await video.play()
-                if (disposed || version !== interactionVersion) return
-                unlocked = true
-                removeUnlockListeners()
             } catch {
-                if (disposed || version !== interactionVersion || unlocked) return
-                // Audible autoplay may be blocked by browser policy. Keep video
-                // playing silently until a trusted user interaction permits audio.
+                if (disposed) return
                 video.muted = true
-                try { await video.play() } catch { /* Retry on interaction. */ }
+                setNeedsSound(true)
+                try {
+                    await video.play()
+                } catch {
+                    if (!disposed) setNeedsPlay(true)
+                }
             }
         }
-
-        window.addEventListener('pointerup', unlockSound, true)
-        window.addEventListener('touchend', unlockSound, true)
-        window.addEventListener('click', unlockSound, true)
-        window.addEventListener('keydown', unlockSound, true)
         start()
-        return () => {
-            disposed = true
-            removeUnlockListeners()
-        }
+        return () => { disposed = true }
     }, [])
+
+    async function enableSound() {
+        const video = videoRef.current
+        if (!video) return
+        // Invoked directly by a real click, so autoplay restrictions can be lifted.
+        video.muted = false
+        video.volume = 1
+        try {
+            await video.play()
+            setNeedsSound(false)
+            setNeedsPlay(false)
+        } catch {
+            video.muted = true
+            setNeedsSound(true)
+            try {
+                await video.play()
+                setNeedsPlay(false)
+            } catch {
+                setNeedsPlay(true)
+            }
+        }
+    }
 
     return (
         <section className="invite-hero relative isolate w-full overflow-hidden" aria-label="دعوت‌نامه تصویری رویداد تمکو">
@@ -123,6 +113,12 @@ function Hero() {
                 preload="auto"
             />
             <img src={`${ASSETS}/logo.svg`} alt="TMCO" className="invite-logo pointer-events-none absolute z-10 h-auto" />
+            {(needsSound || needsPlay) && (
+                <button type="button" onClick={enableSound} className="invite-sound absolute z-20 flex items-center gap-2 rounded-full border border-cyan-300/50 bg-[#061a36]/85 px-3 py-2 text-white shadow-lg transition hover:bg-[#103b61] focus-visible:outline focus-visible:outline-cyan-300">
+                    <Icon name="volume" className="h-4 w-4 shrink-0" />
+                    {needsPlay ? 'پخش ویدیو با صدا' : 'فعال‌سازی صدا'}
+                </button>
+            )}
         </section>
     )
 }
@@ -213,6 +209,7 @@ function EventDetails() {
 
 export default function Page() {
     const pageRef = useRef(null)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const page = pageRef.current
@@ -231,14 +228,112 @@ export default function Page() {
         }
     }, [])
 
+    useEffect(() => {
+        let cancelled = false
+        let frame1 = 0
+        let frame2 = 0
+        let finished = false
+        const cleanups = []
+        const finish = () => {
+            if (cancelled || finished) return
+            finished = true
+            window.clearTimeout(timeout)
+            cleanups.forEach(cleanup => cleanup())
+            // Give layout, fonts and the countdown two paint opportunities.
+            frame1 = window.requestAnimationFrame(() => {
+                frame2 = window.requestAnimationFrame(() => {
+                    if (!cancelled) setLoading(false)
+                })
+            })
+        }
+        // Never block the invitation indefinitely on slow or failed media.
+        const timeout = window.setTimeout(finish, 6500)
+
+        function loadImage(path) {
+            return new Promise(resolve => {
+                const image = new window.Image()
+                const done = () => {
+                    image.onload = null
+                    image.onerror = null
+                    resolve()
+                }
+                cleanups.push(done)
+                image.onload = () => {
+                    if (typeof image.decode === 'function') {
+                        image.decode().then(done, done)
+                    } else done()
+                }
+                image.onerror = done
+                image.src = path
+            })
+        }
+
+        const video = pageRef.current?.querySelector('video')
+        const videoReady = new Promise(resolve => {
+            if (!video || video.readyState >= 2 || video.error) {
+                resolve()
+                return
+            }
+            const done = () => {
+                video.removeEventListener('loadeddata', done)
+                video.removeEventListener('canplay', done)
+                video.removeEventListener('error', done)
+                resolve()
+            }
+            cleanups.push(done)
+            video.addEventListener('loadeddata', done)
+            video.addEventListener('canplay', done)
+            video.addEventListener('error', done)
+        })
+
+        const fontsReady = document.fonts?.ready || Promise.resolve()
+        Promise.allSettled([
+            loadImage(`${ASSETS}/logo.svg`),
+            loadImage(`${ASSETS}/second.jpeg`),
+            loadImage(`${ASSETS}/third.jpeg`),
+            videoReady,
+            fontsReady,
+        ]).then(finish)
+
+        return () => {
+            cancelled = true
+            window.clearTimeout(timeout)
+            window.cancelAnimationFrame(frame1)
+            window.cancelAnimationFrame(frame2)
+            cleanups.forEach(cleanup => cleanup())
+        }
+    }, [])
+
     return (
         <main ref={pageRef} dir="rtl" className="tmco-invitation-page w-full max-w-none overflow-x-hidden bg-[#001030] text-white">
-            <div className="tmco-invitation mx-auto w-full max-w-none">
+            {loading && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="invite-loading"
+                    style={{ position: 'fixed', inset: 0, zIndex: 2147483647, background: '#001030', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '14px', color: '#e5f5ff', fontSize: '13px', textAlign: 'center' }}
+                >
+                    <span aria-hidden="true" className="invite-loading-spinner" style={{ display: 'block', width: '34px', height: '34px', boxSizing: 'border-box', border: '2px solid rgba(105, 228, 255, .18)', borderTopColor: '#69e4ff', borderRadius: '50%' }} />
+                    <span dir="rtl" style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'baseline', gap: '.3em', whiteSpace: 'nowrap' }}>
+                        <span>در حال بارگزاری</span>
+                        <span dir="ltr">...</span>
+                    </span>
+                </div>
+            )}
+            <div className="tmco-invitation mx-auto w-full max-w-none" aria-busy={loading}>
                 <Hero />
                 <Countdown />
                 <EventDetails />
             </div>
             <style jsx global>{`
+                .invite-loading-spinner {
+                    animation: tmcoInviteLoadingSpin .8s linear infinite;
+                    box-shadow: 0 0 14px #35d4ff35;
+                }
+                @keyframes tmcoInviteLoadingSpin { to { transform: rotate(360deg); } }
+                @media (prefers-reduced-motion: reduce) {
+                    .invite-loading-spinner { animation: none; }
+                }
                 /* Full-bleed layout, without stretching any media or changing section proportions. */
                 .tmco-invitation-page {
                     width: var(--invite-viewport-width, 100%);
@@ -254,6 +349,7 @@ export default function Page() {
                 }
                 .tmco-invitation .invite-hero video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
                 .tmco-invitation .invite-logo { left: 1.7%; top: 1cqw; width: 7%; }
+                .tmco-invitation .invite-sound { right: 2%; bottom: 3%; font-size: clamp(11px, 1.45cqw, 15px); }
                 .tmco-invitation .invite-hero::after {
                     content: ''; position: absolute; z-index: 1; pointer-events: none;
                     top: 10cqw; left: 0; right: 0; height: 1.1cqw;
