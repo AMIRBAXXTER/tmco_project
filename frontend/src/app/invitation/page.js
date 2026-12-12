@@ -28,7 +28,6 @@ function Icon({ name, className = '' }) {
         clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
         phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 1.7 2Z" />,
         globe: <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18M5 7h14M5 17h14" /></>,
-        volume: <><path d="M3 9v6h4l5 4V5L7 9H3Z" /><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" /></>,
     }
     return (
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -49,56 +48,67 @@ function SectionTitle({ children, id }) {
 
 function Hero() {
     const videoRef = useRef(null)
-    const [needsSound, setNeedsSound] = useState(false)
-    const [needsPlay, setNeedsPlay] = useState(false)
 
     useEffect(() => {
         const video = videoRef.current
         if (!video) return
         let disposed = false
+        let unlocked = false
+        let interactionVersion = 0
 
-        async function start() {
-            // Try autoplay WITH sound first. Browser policy may reject it.
+        function removeUnlockListeners() {
+            window.removeEventListener('pointerup', unlockSound, true)
+            window.removeEventListener('touchend', unlockSound, true)
+            window.removeEventListener('click', unlockSound, true)
+            window.removeEventListener('keydown', unlockSound, true)
+        }
+
+        async function unlockSound(event) {
+            if (disposed || unlocked || !event.isTrusted) return
+            interactionVersion += 1
             video.muted = false
             video.volume = 1
             try {
                 await video.play()
-            } catch {
                 if (disposed) return
+                unlocked = true
+                removeUnlockListeners()
+            } catch {
+                // Keep listeners for the next browser-approved interaction.
+                if (disposed || unlocked) return
                 video.muted = true
-                setNeedsSound(true)
-                try {
-                    await video.play()
-                } catch {
-                    if (!disposed) setNeedsPlay(true)
-                }
+                try { await video.play() } catch { /* Retry on next interaction. */ }
             }
         }
-        start()
-        return () => { disposed = true }
-    }, [])
 
-    async function enableSound() {
-        const video = videoRef.current
-        if (!video) return
-        // Invoked directly by a real click, so autoplay restrictions can be lifted.
-        video.muted = false
-        video.volume = 1
-        try {
-            await video.play()
-            setNeedsSound(false)
-            setNeedsPlay(false)
-        } catch {
-            video.muted = true
-            setNeedsSound(true)
+        async function start() {
+            const version = interactionVersion
+            video.muted = false
+            video.volume = 1
             try {
                 await video.play()
-                setNeedsPlay(false)
+                if (disposed || version !== interactionVersion) return
+                unlocked = true
+                removeUnlockListeners()
             } catch {
-                setNeedsPlay(true)
+                if (disposed || version !== interactionVersion || unlocked) return
+                // Audible autoplay may be blocked by browser policy. Keep video
+                // playing silently until a trusted user interaction permits audio.
+                video.muted = true
+                try { await video.play() } catch { /* Retry on interaction. */ }
             }
         }
-    }
+
+        window.addEventListener('pointerup', unlockSound, true)
+        window.addEventListener('touchend', unlockSound, true)
+        window.addEventListener('click', unlockSound, true)
+        window.addEventListener('keydown', unlockSound, true)
+        start()
+        return () => {
+            disposed = true
+            removeUnlockListeners()
+        }
+    }, [])
 
     return (
         <section className="invite-hero relative isolate w-full overflow-hidden" aria-label="دعوت‌نامه تصویری رویداد تمکو">
@@ -113,12 +123,6 @@ function Hero() {
                 preload="auto"
             />
             <img src={`${ASSETS}/logo.svg`} alt="TMCO" className="invite-logo pointer-events-none absolute z-10 h-auto" />
-            {(needsSound || needsPlay) && (
-                <button type="button" onClick={enableSound} className="invite-sound absolute z-20 flex items-center gap-2 rounded-full border border-cyan-300/50 bg-[#061a36]/85 px-3 py-2 text-white shadow-lg transition hover:bg-[#103b61] focus-visible:outline focus-visible:outline-cyan-300">
-                    <Icon name="volume" className="h-4 w-4 shrink-0" />
-                    {needsPlay ? 'پخش ویدیو با صدا' : 'فعال‌سازی صدا'}
-                </button>
-            )}
         </section>
     )
 }
@@ -208,15 +212,41 @@ function EventDetails() {
 }
 
 export default function Page() {
+    const pageRef = useRef(null)
+
+    useEffect(() => {
+        const page = pageRef.current
+        if (!page) return
+        const updateWidth = () => {
+            // clientWidth excludes the vertical scrollbar, unlike 100vw.
+            page.style.setProperty('--invite-viewport-width', `${document.documentElement.clientWidth}px`)
+        }
+        updateWidth()
+        window.addEventListener('resize', updateWidth)
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateWidth) : null
+        observer?.observe(document.documentElement)
+        return () => {
+            window.removeEventListener('resize', updateWidth)
+            observer?.disconnect()
+        }
+    }, [])
+
     return (
-        <main dir="rtl" className="w-full overflow-x-hidden bg-[#001030] text-white">
-            <div className="tmco-invitation mx-auto w-full max-w-[1080px]">
+        <main ref={pageRef} dir="rtl" className="tmco-invitation-page w-full max-w-none overflow-x-hidden bg-[#001030] text-white">
+            <div className="tmco-invitation mx-auto w-full max-w-none">
                 <Hero />
                 <Countdown />
                 <EventDetails />
             </div>
             <style jsx global>{`
-                .tmco-invitation { container-type: inline-size; }
+                /* Full-bleed layout, without stretching any media or changing section proportions. */
+                .tmco-invitation-page {
+                    width: var(--invite-viewport-width, 100%);
+                    max-width: none;
+                    margin-inline: calc((100% - var(--invite-viewport-width, 100%)) / 2);
+                    box-sizing: border-box;
+                }
+                .tmco-invitation { container-type: inline-size; width: 100%; max-width: none; }
                 /* Keep the video at its original 16:9 size; add space above it. */
                 .tmco-invitation .invite-hero {
                     padding-top: 10cqw;
@@ -229,7 +259,6 @@ export default function Page() {
                     top: 10cqw; left: 0; right: 0; height: 1.1cqw;
                     background: linear-gradient(to bottom, #001335b0, transparent);
                 }
-                .tmco-invitation .invite-sound { right: 2%; bottom: 3%; font-size: clamp(11px, 1.45cqw, 15px); }
                 .tmco-invitation .invite-countdown { aspect-ratio: 1080 / 615; background-size: 100% 100%; }
                 /* Bottom edge of timer follows the luminous line at y=470/615. */
                 .tmco-invitation .invite-countdown-content { position: absolute; inset-inline: 0; bottom: 23.6%; }
