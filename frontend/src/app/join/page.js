@@ -94,21 +94,21 @@ const STORES = [
     {
         id: "sibapp",
         title: "سیب‌اپ",
-        image: "/Join/sibapp.webp",
+        image: "/Join/sibapp.svg",
         url: STORE_LINKS.sibapp,
         event: "sibapp_click"
     },
     {
         id: "myket",
         title: "مایکت",
-        image: "/Join/myket.webp",
+        image: "/Join/myket.svg",
         url: STORE_LINKS.myket,
         event: "myket_click"
     },
     {
         id: "bazaar",
         title: "کافه‌بازار",
-        image: "/Join/bazaar.webp",
+        image: "/Join/bazaar.svg",
         url: STORE_LINKS.bazaar,
         event: "bazaar_click"
     }
@@ -196,7 +196,7 @@ function StoreButton({ store }) {
                 justify-center gap-1
                 rounded-lg
                 bg-[#EAF1FC]
-                px-1 py-2
+                px-0.5 py-2 sm:px-1
                 text-[#064C80]
                 shadow-md
                 transition-all duration-200
@@ -208,17 +208,12 @@ function StoreButton({ store }) {
             <img
                 src={store.image}
                 alt=""
-                width={30}
-                height={30}
-                className="h-7 w-7 object-contain"
+                width={28}
+                height={28}
+                className="!h-7 !w-7 shrink-0 object-contain"
             />
 
-            <span
-                className="
-                    text-[11px] font-bold
-                    sm:text-xs
-                "
-            >
+            <span className="whitespace-nowrap text-[9px] font-bold min-[375px]:text-[10px] sm:text-xs">
                 {store.title}
             </span>
         </a>
@@ -877,7 +872,7 @@ export default function JoinPage() {
                         <div
                             className="
                                 grid grid-cols-4
-                                gap-2
+                                gap-1
                                 sm:gap-3
                                 md:gap-5
                             "
@@ -898,7 +893,7 @@ export default function JoinPage() {
                                         justify-center gap-1
                                         rounded-lg
                                         bg-[#EAF1FC]
-                                        px-1 py-2
+                                        px-0.5 py-2 sm:px-1
                                         text-[#064C80]
                                         shadow-md
                                         transition-all
@@ -912,21 +907,12 @@ export default function JoinPage() {
                                     <img
                                         src="/Join/logofull.png"
                                         alt=""
-                                        width={30}
-                                        height={30}
-                                        className="
-                                            h-7 w-7
-                                            object-contain
-                                        "
+                                        width={28}
+                                        height={28}
+                                        className="!h-7 !w-7 shrink-0 object-contain"
                                     />
 
-                                    <span
-                                        className="
-                                            text-[11px]
-                                            font-bold
-                                            sm:text-xs
-                                        "
-                                    >
+                                    <span className="whitespace-nowrap text-[9px] font-bold min-[375px]:text-[10px] sm:text-xs">
                                         دانلود مستقیم
                                     </span>
 
@@ -946,7 +932,7 @@ export default function JoinPage() {
                                         justify-center gap-1
                                         rounded-lg
                                         bg-[#EAF1FC]
-                                        px-1 py-2
+                                        px-0.5 py-2 sm:px-1
                                         text-[#064C80]
                                         shadow-md
                                         transition-all
