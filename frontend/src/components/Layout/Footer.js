@@ -15,7 +15,10 @@ gsap.registerPlugin(MotionPathPlugin);
 // ✅ جلوگیری از انباشته‌شدن انیمیشن‌ها بین رندرها
 let _wormTweens = [];
 
-const HIDE_HEADER_ROUTES = ["/invitation"];
+const HIDE_HEADER_ROUTES = [
+  "/invitation",
+  "/join",
+];
 
 export default function Footer() {
   const pathname = usePathname();

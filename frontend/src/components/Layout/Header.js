@@ -6,7 +6,10 @@ import Image from "next/image";
 import { HiMenu, HiX } from "react-icons/hi";
 import { usePathname } from "next/navigation";
 
-const HIDE_HEADER_ROUTES = ["/invitation"];
+const HIDE_HEADER_ROUTES = [
+  "/invitation",
+  "/join",
+];
 
 export default function Header() {
   const pathname = usePathname();

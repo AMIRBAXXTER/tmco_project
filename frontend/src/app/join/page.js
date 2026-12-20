@@ -423,7 +423,7 @@ export default function JoinPage() {
                                 "
                             >
                                 <img
-                                    src="/Join/logofull.svg"
+                                    src="/Join/logofull.png"
                                     alt="لوگوی تمکو"
                                     width={80}
                                     height={80}
@@ -652,7 +652,7 @@ export default function JoinPage() {
                                 "
                             >
                                 <img
-                                    src="/images/tmco-truck.webp"
+                                    src="/Join/Truck.jpg"
                                     alt="کامیون حمل‌ونقل شرکت تمکو"
                                     width={1200}
                                     height={675}
@@ -927,7 +927,7 @@ export default function JoinPage() {
                                 >
 
                                     <img
-                                        src="/images/tmco-logo.svg"
+                                        src="/Join/logofull.png"
                                         alt=""
                                         width={30}
                                         height={30}
