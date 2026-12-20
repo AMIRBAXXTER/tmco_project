@@ -1,0 +1,264 @@
+.bc-dashboard {
+    --bc-primary: #036fd0;
+    --bc-secondary: #3c9bd8;
+    --bc-dark: #414042;
+    --bc-muted: #939598;
+
+    --bc-card-bg: var(--body-bg, #ffffff);
+    --bc-text: var(--body-fg, #414042);
+    --bc-border: var(--hairline-color, #e5e7eb);
+    --bc-surface: var(--darkened-bg, #f8fafc);
+
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px;
+    color: var(--bc-text);
+    box-sizing: border-box;
+}
+
+.bc-dashboard * {
+    box-sizing: border-box;
+}
+
+/* Header */
+
+.bc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.bc-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--bc-primary);
+    margin: 0 0 8px;
+}
+
+.bc-header p {
+    margin: 0;
+    color: var(--bc-muted);
+    font-size: 14px;
+}
+
+.bc-updated {
+    font-size: 12px;
+    color: var(--bc-muted);
+}
+
+/* Filters */
+
+.bc-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.bc-dashboard a.bc-filter {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--bc-border);
+    background: var(--bc-card-bg);
+    color: var(--bc-text);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.bc-dashboard a.bc-filter:hover {
+    border-color: var(--bc-primary);
+    color: var(--bc-primary);
+}
+
+.bc-dashboard a.bc-filter.active {
+    background: var(--bc-primary);
+    border-color: var(--bc-primary);
+    color: #ffffff;
+}
+
+/* Statistics */
+
+.bc-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(190px, 1fr)
+    );
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bc-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    border: 1px solid var(--bc-border);
+    border-radius: 14px;
+    background: var(--bc-card-bg);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.bc-stat-card.bc-primary {
+    background: linear-gradient(
+        135deg,
+        #036fd0,
+        #3c9bd8
+    );
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.bc-stat-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.bc-stat-value {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+.bc-stat-description {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+/* Panels */
+
+.bc-panel {
+    padding: 24px;
+    border: 1px solid var(--bc-border);
+    border-radius: 14px;
+    background: var(--bc-card-bg);
+    margin-bottom: 24px;
+}
+
+.bc-panel h2 {
+    margin: 0 0 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bc-text);
+}
+
+/* Download Sources */
+
+.bc-source {
+    margin-bottom: 24px;
+}
+
+.bc-source:last-child {
+    margin-bottom: 0;
+}
+
+.bc-source-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.bc-platform {
+    font-size: 11px;
+    margin-right: 8px;
+    color: var(--bc-muted);
+}
+
+.bc-percentage {
+    font-size: 12px;
+    color: var(--bc-muted);
+    margin-right: 6px;
+}
+
+.bc-progress {
+    width: 100%;
+    height: 12px;
+    background: var(--bc-surface);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bc-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* Recent Events */
+
+.bc-table-wrapper {
+    overflow-x: auto;
+}
+
+.bc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bc-table th,
+.bc-table td {
+    padding: 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--bc-border);
+    white-space: nowrap;
+}
+
+.bc-table th {
+    background: var(--bc-surface);
+    font-weight: 700;
+}
+
+.bc-table tbody tr:hover {
+    background: var(--bc-surface);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .bc-dashboard {
+        padding: 10px;
+    }
+
+    .bc-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .bc-header h1 {
+        font-size: 21px;
+    }
+
+    .bc-stats-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .bc-stat-card {
+        padding: 16px;
+    }
+
+    .bc-stat-value {
+        font-size: 26px;
+    }
+
+    .bc-panel {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .bc-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'HomeApp',
     'UserApp',
     'TariffApp',
+    'BusinessCardApp',
     # external apps
     'rest_framework',
 ]

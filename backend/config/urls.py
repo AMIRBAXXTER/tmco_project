@@ -23,4 +23,5 @@ urlpatterns = [
     path('api/', include('ContactusApp.urls')),
     path('api/', include('BlogApp.urls')),
     path('api/', include('FooterApp.urls')),
+    path("api/", include("BusinessCardApp.urls")),
 ]

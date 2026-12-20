@@ -1,0 +1,276 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% load l10n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+
+    <link
+        rel="stylesheet"
+        href="{% static 'business_card/css/dashboard.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<div class="bc-dashboard" dir="rtl">
+
+    <!-- Header -->
+
+    <div class="bc-header">
+
+        <div>
+            <h1>داشبورد آمار اتکت دیجیتال</h1>
+
+            <p>
+                Business Card Analytics
+            </p>
+        </div>
+
+        <div class="bc-updated">
+            آخرین به‌روزرسانی:
+            {{ last_updated|date:"Y/m/d H:i" }}
+        </div>
+
+    </div>
+
+    <!-- Date Filters -->
+
+    <div class="bc-filters">
+
+        <a
+            href="?period=all"
+            class="bc-filter {% if period == 'all' %}active{% endif %}"
+        >
+            کل بازه
+        </a>
+
+        <a
+            href="?period=today"
+            class="bc-filter {% if period == 'today' %}active{% endif %}"
+        >
+            امروز
+        </a>
+
+        <a
+            href="?period=7days"
+            class="bc-filter {% if period == '7days' %}active{% endif %}"
+        >
+            ۷ روز اخیر
+        </a>
+
+        <a
+            href="?period=30days"
+            class="bc-filter {% if period == '30days' %}active{% endif %}"
+        >
+            ۳۰ روز اخیر
+        </a>
+
+    </div>
+
+    <!-- Statistics Cards -->
+
+    <div class="bc-stats-grid">
+
+        <div class="bc-stat-card bc-primary">
+
+            <span class="bc-stat-label">
+                تعداد بازدید صفحه
+            </span>
+
+            <strong class="bc-stat-value">
+                {{ page_views }}
+            </strong>
+
+            <span class="bc-stat-description">
+                Page Views
+            </span>
+
+        </div>
+
+        <div class="bc-stat-card">
+
+            <span class="bc-stat-label">
+                کلیک دانلود اندروید
+            </span>
+
+            <strong class="bc-stat-value">
+                {{ android_clicks }}
+            </strong>
+
+            <span class="bc-stat-description">
+                Android
+            </span>
+
+        </div>
+
+        <div class="bc-stat-card">
+
+            <span class="bc-stat-label">
+                کلیک دانلود iOS
+            </span>
+
+            <strong class="bc-stat-value">
+                {{ ios_clicks }}
+            </strong>
+
+            <span class="bc-stat-description">
+                iOS
+            </span>
+
+        </div>
+
+        <div class="bc-stat-card">
+
+            <span class="bc-stat-label">
+                مجموع کلیک دانلود
+            </span>
+
+            <strong class="bc-stat-value">
+                {{ total_download_clicks }}
+            </strong>
+
+            <span class="bc-stat-description">
+                Total Download Clicks
+            </span>
+
+        </div>
+
+        <div class="bc-stat-card">
+
+            <span class="bc-stat-label">
+                نسبت کلیک به بازدید
+            </span>
+
+            <strong class="bc-stat-value">
+                {{ click_rate }}%
+            </strong>
+
+            <span class="bc-stat-description">
+                Click Rate
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Download Sources -->
+
+    <div class="bc-panel">
+
+        <h2>آمار به تفکیک منبع دانلود</h2>
+
+        {% for source in sources %}
+
+            <div class="bc-source">
+
+                <div class="bc-source-header">
+
+                    <div>
+
+                        <strong>
+                            {{ source.name }}
+                        </strong>
+
+                        <span class="bc-platform">
+                            {{ source.platform }}
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            {{ source.count }}
+                        </strong>
+
+                        <span class="bc-percentage">
+                            ({{ source.percentage }}%)
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="bc-progress">
+
+                    <div
+                        class="bc-progress-fill"
+                        style="
+                            width: {{ source.percentage|unlocalize }}%;
+                            background-color: {{ source.color }};
+                        "
+                    ></div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Recent Events -->
+
+    <div class="bc-panel">
+
+        <h2>آخرین رویدادهای ثبت‌شده</h2>
+
+        <div class="bc-table-wrapper">
+
+            <table class="bc-table">
+
+                <thead>
+                    <tr>
+                        <th>شناسه</th>
+                        <th>نوع رویداد</th>
+                        <th>تاریخ</th>
+                        <th>ساعت</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in recent_events %}
+
+                        <tr>
+
+                            <td>
+                                {{ event.id }}
+                            </td>
+
+                            <td>
+                                {{ event.get_event_type_display }}
+                            </td>
+
+                            <td>
+                                {{ event.created_at|date:"Y/m/d" }}
+                            </td>
+
+                            <td>
+                                {{ event.created_at|time:"H:i:s" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                هنوز رویدادی ثبت نشده است.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
