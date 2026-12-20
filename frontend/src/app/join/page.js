@@ -45,8 +45,7 @@ const SOCIAL_LINKS = {
     linkedin: "https://www.linkedin.com/company/tmcopars/"
 };
 
-const COMPANY_PHONE =
-    process.env.NEXT_PUBLIC_COMPANY_PHONE || "";
+const COMPANY_PHONE = "02191095436";
 
 
 // ==========================================
@@ -535,12 +534,11 @@ export default function JoinPage() {
 
                             <h1
                                 className="
-                                    text-[24px]
+                                    w-full whitespace-nowrap
+                                    text-[clamp(15px,4.7vw,24px)]
                                     font-bold
                                     leading-[1.8]
-                                    sm:text-[28px]
-                                    md:text-[30px]
-                                    lg:text-[34px]
+                                    md:text-[clamp(17px,2.1vw,27px)]
                                 "
                             >
                                 همکاری هوشمند، مسیر روشن با تمکو
@@ -574,26 +572,11 @@ export default function JoinPage() {
                             >
 
                                 <WebsiteLink
-                                    className="
-                                        flex flex-1
-                                        items-center
-                                        justify-center gap-2
-                                        rounded-full
-                                        border border-white/60
-                                        px-4 py-3.5
-                                        text-xs font-bold
-                                        transition-colors
-                                        hover:bg-white/10
-                                    "
+                                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/60 px-2 py-3.5 text-[11px] font-bold transition-colors hover:bg-white/10 lg:px-3 lg:text-xs"
                                 >
-                                    <ExternalLink size={16} />
-
-                                    ورود به سایت
-
-                                    <span dir="ltr">
-                                        (www.tmcopars.ir)
-                                    </span>
-
+                                    <ExternalLink size={15} className="shrink-0" />
+                                    <span className="whitespace-nowrap">ورود به سایت</span>
+                                    <span dir="ltr" className="whitespace-nowrap">(www.tmcopars.ir)</span>
                                 </WebsiteLink>
 
 
