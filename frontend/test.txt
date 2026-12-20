@@ -1,0 +1,19 @@
+total 144
+drwxr-xr-x   6 amir amir  4096 Dec 20 11:54 .
+drwxr-xr-x  11 amir amir  4096 Dec 20 08:06 ..
+-rw-r--r--   1 amir amir   197 Dec 21  2025 Dockerfile.dev
+-rw-r--r--   1 amir amir   495 Dec 21  2025 Dockerfile.prod
+-rw-r--r--   1 amir amir    69 Oct  1  2025 .dockerignore
+-rw-r--r--   1 amir amir   480 Oct  1  2025 .gitignore
+-rw-r--r--   1 amir amir    77 Oct 25  2025 jsconfig.json
+drwxr-xr-x  10 amir amir  4096 Dec 28  2025 .next
+-rw-r--r--   1 amir amir   119 Oct 25  2025 next.config.mjs
+-rw-r--r--   1 amir amir   262 Oct 25  2025 next-env.d.ts
+drwxr-xr-x 100 root root  4096 Dec 21  2025 node_modules
+-rw-r--r--   1 amir amir   766 Dec 21  2025 package.json
+-rw-r--r--   1 root root 80673 Dec 21  2025 package-lock.json
+-rw-r--r--   1 amir amir    81 Nov  4  2025 postcss.config.mjs
+drwxr-xr-x  15 amir amir  4096 Dec 20 11:35 public
+-rw-r--r--   1 amir amir  1458 Oct  1  2025 README.md
+drwxr-xr-x   8 amir amir  4096 Dec 20 11:42 src
+-rw-r--r--   1 amir amir     0 Dec 20 11:54 test.txt
