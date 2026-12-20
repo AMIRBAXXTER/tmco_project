@@ -29,7 +29,9 @@
 
         <div class="bc-updated">
             آخرین به‌روزرسانی:
-            {{ last_updated|date:"Y/m/d H:i" }}
+            <span dir="ltr">
+                {{ persian_last_updated }}
+            </span>
         </div>
 
     </div>
@@ -224,7 +226,7 @@
                     <tr>
                         <th>شناسه</th>
                         <th>نوع رویداد</th>
-                        <th>تاریخ</th>
+                        <th>تاریخ شمسی</th>
                         <th>ساعت</th>
                     </tr>
                 </thead>
@@ -243,12 +245,12 @@
                                 {{ event.get_event_type_display }}
                             </td>
 
-                            <td>
-                                {{ event.created_at|date:"Y/m/d" }}
+                            <td dir="ltr">
+                                {{ event.persian_created_at|slice:":10" }}
                             </td>
 
-                            <td>
-                                {{ event.created_at|time:"H:i:s" }}
+                            <td dir="ltr">
+                                {{ event.persian_created_at|slice:"-8:" }}
                             </td>
 
                         </tr>

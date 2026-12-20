@@ -1,3 +1,5 @@
+import jdatetime
+
 from datetime import timedelta
 
 from django.contrib import admin
@@ -15,7 +17,7 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "event_type",
-        "created_at",
+        "persian_date",
     )
 
     list_filter = (
@@ -26,7 +28,7 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
     readonly_fields = (
         "id",
         "event_type",
-        "created_at",
+        "persian_date",
     )
 
     ordering = ("-created_at",)
@@ -36,6 +38,31 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
     list_per_page = 50
 
     actions = None
+
+    # -----------------------------
+    # Persian Date
+    # -----------------------------
+
+    @staticmethod
+    def to_jalali(value):
+
+        if value is None:
+            return "-"
+
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+
+        return jdatetime.datetime.fromgregorian(
+            datetime=value
+        ).strftime("%Y/%m/%d - %H:%M:%S")
+
+    @admin.display(
+        description="تاریخ و ساعت (شمسی)",
+        ordering="created_at",
+    )
+    def persian_date(self, obj):
+
+        return self.to_jalali(obj.created_at)
 
     # -----------------------------
     # Permissions
@@ -78,6 +105,12 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
 
         now = timezone.now()
 
+        local_now = (
+            timezone.localtime(now)
+            if timezone.is_aware(now)
+            else now
+        )
+
         queryset = self.get_queryset(request)
 
         # -----------------------------
@@ -86,15 +119,18 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
 
         if period == "today":
 
-            start_date = timezone.localtime(now).replace(
+            start_date = local_now.replace(
                 hour=0,
                 minute=0,
                 second=0,
                 microsecond=0,
             )
 
+            end_date = start_date + timedelta(days=1)
+
             queryset = queryset.filter(
-                created_at__gte=start_date
+                created_at__gte=start_date,
+                created_at__lt=end_date,
             )
 
         elif period == "7days":
@@ -203,9 +239,14 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
         # Recent events
         # -----------------------------
 
-        recent_events = queryset.order_by(
-            "-created_at"
-        )[:20]
+        recent_events = list(
+            queryset.order_by("-created_at")[:20]
+        )
+
+        for event in recent_events:
+            event.persian_created_at = self.to_jalali(
+                event.created_at
+            )
 
         # -----------------------------
         # Template context
@@ -235,6 +276,8 @@ class BusinessCardEventAdmin(admin.ModelAdmin):
             "recent_events": recent_events,
 
             "last_updated": now,
+
+            "persian_last_updated": self.to_jalali(now),
         }
 
         if extra_context:
