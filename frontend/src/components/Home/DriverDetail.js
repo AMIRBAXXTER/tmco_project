@@ -486,7 +486,7 @@ export default function DriverDetail() {
 
                             <StoreDownloadCard
                                 href={STORE_LINKS.bazaar}
-                                image="/DownloadLogos/bazaar.webp"
+                                image="/DownloadLogos/bazaar.svg"
                                 title="دانلود از بازار"
                                 subtitle="Cafe Bazaar"
                             />
@@ -495,7 +495,7 @@ export default function DriverDetail() {
 
                             <StoreDownloadCard
                                 href={STORE_LINKS.myket}
-                                image="/DownloadLogos/myket.webp"
+                                image="/DownloadLogos/myket.svg"
                                 title="دانلود از مایکت"
                                 subtitle="Myket"
                             />
@@ -667,7 +667,7 @@ export default function DriverDetail() {
                         >
 
                             <img
-                                src="/DownloadLogos/sibapp.webp"
+                                src="/DownloadLogos/sibapp.svg"
                                 alt=""
                                 width={360}
                                 height={160}
